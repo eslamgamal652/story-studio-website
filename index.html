@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Story Studio</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      --bg: #edf2ff;
+      --card: #ffffff;
+      --text: #1c2740;
+      --muted: #56637a;
+      --border: #c8d1e4;
+      --soft: #f1f5ff;
+      --accent: #4165da;
+      margin: 0;
+      padding: 25px 15px;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Arial, sans-serif;
+      transition: background .2s, color .2s;
+    }
+    body.dark {
+      --bg: #101827;
+      --card: #1c2940;
+      --text: #ffffff;
+      --muted: #cbd4e4;
+      --border: #63718d;
+      --soft: #293a55;
+      --accent: #9cb7ff;
+    }
+    .container {
+      max-width: 830px;
+      margin: auto;
+      padding: 35px 42px;
+      background: var(--card);
+      border-radius: 20px;
+      box-shadow: 0 8px 25px #0002;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .top-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    h1 {
+      color: var(--accent);
+      text-align: center;
+      font-size: 33px;
+      margin: 30px 0 10px;
+    }
+    .subtitle {
+      text-align: center;
+      color: var(--muted);
+      margin-bottom: 30px;
+      line-height: 1.6;
+    }
+    .field { margin-bottom: 22px; }
+    label {
+      display: block;
+      font-size: 18px;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+    .hint {
+      display: block;
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 10px;
+      line-height: 1.6;
+    }
+    input, select, textarea {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      font: 16px/1.6 Arial, sans-serif;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      background: var(--card);
+      color: var(--text);
+    }
+    input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+    textarea {
+      min-height: 110px;
+      resize: vertical;
+      overflow: hidden;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+    button { cursor: pointer; border-radius: 9px; font-size: 15px; }
+    .small-btn, .secondary-btn {
+      background: var(--soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .small-btn { padding: 11px 15px; }
+    .primary-btn {
+      background: #4165da;
+      color: #fff;
+      border: none;
+      padding: 15px 25px;
+      font-size: 17px;
+      font-weight: bold;
+    }
+    .primary-btn:hover { background: #304fbd; }
+    .secondary-btn { padding: 13px 18px; }
+    .danger-btn {
+      background: transparent;
+      border: 1px solid #dc6672;
+      color: #e65c6b;
+      padding: 10px 15px;
+    }
+    .actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 25px;
+    }
+    .hidden { display: none !important; }
+    #customPlace { margin-top: 10px; }
+    .story-card {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin: 15px 0;
+    }
+    .story-card h3 { margin-top: 0; overflow-wrap: anywhere; }
+    .meta { font-size: 14px; color: var(--muted); }
+    .card-actions { display: flex; gap: 10px; margin-top: 15px; flex-wrap: wrap; }
+    .reading-box {
+      background: var(--soft);
+      padding: 25px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    #storyText {
+      white-space: pre-wrap;
+      font-size: 17px;
+      line-height: 2;
+      overflow-wrap: anywhere;
+    }
+    #wordCount { color: var(--accent); font-weight: bold; margin-top: 20px; }
+    .empty { text-align: center; color: var(--muted); padding: 40px 10px; }
+    @media (max-width: 600px) {
+      .container { padding: 20px; }
+      h1 { font-size: 26px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="topbar">
+      <strong>📖 Story Studio</strong>
+      <div class="top-actions">
+        <button type="button" class="small-btn" onclick="showSaved()">🧺 View Saved Stories (<span id="savedCount">0</span>)</button>
+        <button type="button" class="small-btn" id="themeButton" onclick="toggleTheme()">🌙 Dark Mode</button>
+      </div>
+    </header>
+
+    <!-- Page 1: Form -->
+    <section id="formPage">
+      <h1>Create Your Own Story</h1>
+      <p class="subtitle">Enter your information to create your personalized story.</p>
+      <form id="storyForm">
+        <div class="field">
+          <label for="name">1. Your Name</label>
+          <span class="hint">Enter the name of the main character.</span>
+          <input type="text" id="name" placeholder="Enter your name" required>
+        </div>
+        <div class="field">
+          <label for="place">2. Story Location (Place)</label>
+          <span class="hint">Choose a city or select Other to write your own place.</span>
+          <select id="place" onchange="updatePlace()" required>
+            <option value="">-- Choose a place --</option>
+            <option value="Cairo">Cairo</option>
+            <option value="Giza">Giza</option>
+            <option value="Alexandria">Alexandria</option>
+            <option value="Mansoura">Mansoura</option>
+            <option value="Tanta">Tanta</option>
+            <option value="Luxor">Luxor</option>
+            <option value="Aswan">Aswan</option>
+            <option value="other">Other - Write my own place</option>
+          </select>
+          <input type="text" id="customPlace" class="hidden" placeholder="Type your own place">
+        </div>
+        <div class="field">
+          <label for="adjective">3. Character Description (Adjective)</label>
+          <span class="hint">Describe the character. Example: brave, happy, kind.</span>
+          <input type="text" id="adjective" placeholder="Enter an adjective" required>
+        </div>
+        <div class="field">
+          <label for="adverb">4. How Does the Character Move? (Adverb)</label>
+          <span class="hint">Describe how the character moves, e.g. quickly, slowly or carefully. The box expands if you write longer text.</span>
+          <textarea id="adverb" rows="3" placeholder="Enter an adverb or your text here..." oninput="autoResize(this)" required></textarea>
+        </div>
+        <div class="actions">
+          <button type="submit" class="primary-btn">✨ Create & Save My Story</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Page 2: Saved stories -->
+    <section id="savedPage" class="hidden">
+      <h1>🧺 Saved Stories</h1>
+      <p class="subtitle">All your saved stories appear here. Click Read Story to open one.</p>
+      <div id="storiesList"></div>
+      <div class="actions">
+        <button type="button" class="secondary-btn" onclick="showForm()">← Create Another Story</button>
+      </div>
+    </section>
+
+    <!-- Page 3: Reading -->
+    <section id="readerPage" class="hidden">
+      <h1 id="readerTitle">Your Story</h1>
+      <p class="subtitle" id="readerDate"></p>
+      <div class="reading-box">
+        <div id="storyText"></div>
+        <p id="wordCount"></p>
+      </div>
+      <div class="actions">
+        <button type="button" class="secondary-btn" onclick="showSaved()">🧺 View Saved Stories</button>
+        <button type="button" class="primary-btn" onclick="showForm()">+ Create New Story</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "assignment2_saved_stories";
+    const THEME_KEY = "assignment2_dark_mode";
+    let stories = [];
+
+    try {
+      const storedStories = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      stories = Array.isArray(storedStories) ? storedStories : [];
+      if (localStorage.getItem(THEME_KEY) === "true") {
+        document.body.classList.add("dark");
+      }
+    } catch (error) {
+      stories = [];
+    }
+    updateCount();
+    updateThemeButton();
+
+    function toggleTheme() {
+      const dark = document.body.classList.toggle("dark");
+      try { localStorage.setItem(THEME_KEY, String(dark)); } catch (error) {}
+      updateThemeButton();
+    }
+
+    function updateThemeButton() {
+      document.getElementById("themeButton").textContent =
+        document.body.classList.contains("dark") ? "☀️ Light Mode" : "🌙 Dark Mode";
+    }
+
+    function autoResize(element) {
+      element.style.height = "auto";
+      element.style.height = element.scrollHeight + "px";
+    }
+
+    function updatePlace() {
+      const other = document.getElementById("place").value === "other";
+      const custom = document.getElementById("customPlace");
+      custom.classList.toggle("hidden", !other);
+      custom.required = other;
+      if (!other) custom.value = "";
+    }
+
+    function capitalizeWords(value) {
+      return value.toLowerCase().replace(/\b[a-z]/g, letter => letter.toUpperCase());
+    }
+
+    function saveStories() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(stories));
+        return true;
+      } catch (error) {
+        alert("Could not save the story in this browser.");
+        return false;
+      }
+    }
+
+    function updateCount() {
+      document.getElementById("savedCount").textContent = stories.length;
+    }
+
+    function showPage(pageId) {
+      ["formPage", "savedPage", "readerPage"].forEach(id => {
+        document.getElementById(id).classList.toggle("hidden", id !== pageId);
+      });
+      window.scrollTo(0, 0);
+    }
+
+    function showForm() {
+      showPage("formPage");
+    }
+
+    document.getElementById("storyForm").addEventListener("submit", function (event) {
+      event.preventDefault();
+      const name = capitalizeWords(document.getElementById("name").value.trim());
+      let place = document.getElementById("place").value;
+      if (place === "other") place = document.getElementById("customPlace").value;
+      place = capitalizeWords(place.trim());
+      const adjective = document.getElementById("adjective").value.trim().toLowerCase();
+      const adverb = document.getElementById("adverb").value.trim().toLowerCase();
+
+      if (!name || !place || !adjective || !adverb) {
+        alert("Please fill in all fields!");
+        return;
+      }
+
+      const content = `Once upon a time, there was a person named ${name}.
+
+One sunny morning, ${name} decided to travel to ${place}.
+
+${name} was very ${adjective} and excited to begin an adventure.
+
+While exploring ${place}, ${name} walked ${adverb} along a beautiful path and discovered a mysterious treasure box.
+
+Inside the box was a note that said, "Every adventure begins with curiosity!"
+
+${name} smiled, took the note, and returned home with wonderful memories.
+
+The End!`;
+
+      const story = {
+        id: String(Date.now()) + Math.random().toString(36).slice(2, 7),
+        title: `${name}'s Adventure in ${place}`,
+        content: content,
+        wordCount: content.trim().split(/\s+/).length,
+        date: new Date().toISOString()
+      };
+
+      stories.unshift(story);
+      if (!saveStories()) {
+        stories.shift();
+        return;
+      }
+      updateCount();
+      this.reset();
+      updatePlace();
+      document.getElementById("adverb").style.height = "auto";
+      openStory(story.id);
+    });
+
+    function formatDate(date) {
+      return new Date(date).toLocaleString("en-US", {
+        year: "numeric", month: "short", day: "numeric",
+        hour: "numeric", minute: "2-digit"
+      });
+    }
+
+    function openStory(id) {
+      const story = stories.find(item => item.id === id);
+      if (!story) return;
+      document.getElementById("readerTitle").textContent = story.title;
+      document.getElementById("readerDate").textContent = "Created: " + formatDate(story.date);
+      document.getElementById("storyText").textContent = story.content;
+      document.getElementById("wordCount").textContent =
+        "📊 Story Word Count: " + story.wordCount + " words";
+      showPage("readerPage");
+    }
+
+    function showSaved() {
+      const list = document.getElementById("storiesList");
+      list.replaceChildren();
+      if (stories.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "🧺 No saved stories yet. Create your first story!";
+        list.appendChild(empty);
+      }
+      stories.forEach(story => {
+        const card = document.createElement("div");
+        card.className = "story-card";
+        const title = document.createElement("h3");
+        title.textContent = "📖 " + story.title;
+        const meta = document.createElement("p");
+        meta.className = "meta";
+        meta.textContent = formatDate(story.date) + " • " + story.wordCount + " words";
+        const actions = document.createElement("div");
+        actions.className = "card-actions";
+        const readBtn = document.createElement("button");
+        readBtn.type = "button";
+        readBtn.className = "primary-btn";
+        readBtn.textContent = "📖 Read Story";
+        readBtn.onclick = () => openStory(story.id);
+        const deleteBtn = document.createElement("button");
+        deleteBtn.type = "button";
+        deleteBtn.className = "danger-btn";
+        deleteBtn.textContent = "🗑️ Delete";
+        deleteBtn.onclick = () => deleteStory(story.id);
+        actions.append(readBtn, deleteBtn);
+        card.append(title, meta, actions);
+        list.appendChild(card);
+      });
+      showPage("savedPage");
+    }
+
+    function deleteStory(id) {
+      if (!confirm("Delete this saved story?")) return;
+      const previous = stories;
+      stories = stories.filter(item => item.id !== id);
+      if (!saveStories()) {
+        stories = previous;
+        return;
+      }
+      updateCount();
+      showSaved();
+    }
+  </script>
+</body>
+</html>
